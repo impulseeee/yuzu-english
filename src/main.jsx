@@ -1,3 +1,4 @@
+import { android, stopSpeech } from "./device";
 import React, {
   useState,
   useEffect,
@@ -99,7 +100,7 @@ function App() {
     timer.current = setTimeout(() => toast(""), 3000);
   }
   function go(page, details = {}) {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     open("");
     toast("");
     routeTo({ page, ...details, nonce: Date.now() });
@@ -110,7 +111,7 @@ function App() {
   }
   useEffect(() => {
     const pop = () => {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       open("");
       routeTo({ page: "home" });
       window.scrollTo(0, 0);
@@ -121,7 +122,7 @@ function App() {
     };
     const interact = () => (lastActivity.current = Date.now());
     const stop = () => {
-      if (document.hidden) window.speechSynthesis?.cancel();
+      if (document.hidden) stopSpeech();
       else interact();
     };
     const update = () => setToday(dayKey());
@@ -169,15 +170,20 @@ function App() {
   }
   function speak(text, slow = false, rate) {
     const fail = () => notice("朗读不可用，请检查设备的英语语音包和媒体音量。");
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance)
+    if (
+      !android &&
+      (!window.speechSynthesis || !window.SpeechSynthesisUtterance)
+    )
       return fail();
     try {
       document.querySelectorAll("audio").forEach((a) => a.pause());
+      const speed = slow ? Math.min(0.6, p.speed * 0.74) : rate || p.speed;
+      if (android) return android.speak(text, speed);
       const system = window.speechSynthesis;
       system.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
-      u.rate = slow ? Math.min(0.6, p.speed * 0.74) : rate || p.speed;
+      u.rate = speed;
       const voices = system.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
       const pick =
         voices.find(
@@ -357,6 +363,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(<App />);
 if (
+  !android &&
   import.meta.env.PROD &&
   "serviceWorker" in navigator &&
   location.protocol !== "file:"

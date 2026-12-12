@@ -2,3 +2,10 @@ node_modules/
 dist/
 .DS_Store
 offline/
+android/out/
+android-results/
+*.jks
+*.p12
+*.keystore
+*.apk
+*.idsig

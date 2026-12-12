@@ -1,3 +1,4 @@
+import { android } from "./device";
 import React, {
   useDeferredValue,
   useEffect,
@@ -199,6 +200,11 @@ export default function WordEditor({
   function exportWords() {
     try {
       const csv = exportCSV(personal);
+      if (android) {
+        android.exportCsv(csv);
+        setError("");
+        return;
+      }
       const href = URL.createObjectURL(
         new Blob([csv], { type: "text/csv;charset=utf-8" }),
       );
@@ -438,7 +444,7 @@ export default function WordEditor({
             </label>
           </div>
           <div className="we-local">
-            <p>仅保存在当前浏览器的「{profile.name}」档案中。</p>
+            <p>仅保存在本机的「{profile.name}」档案中。</p>
             <button
               type="button"
               onClick={exportWords}

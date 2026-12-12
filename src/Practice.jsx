@@ -1,3 +1,4 @@
+import { stopSpeech } from "./device";
 import React, { useState, useRef, useEffect } from "react";
 import {
   ArrowLeft,
@@ -95,9 +96,11 @@ function Recorder({ notice }) {
     const hide = () => {
       if (document.hidden) stop();
     };
+    window.addEventListener("yuzu:pause", stop);
     document.addEventListener("visibilitychange", hide);
     return () => {
       clearInterval(id);
+      window.removeEventListener("yuzu:pause", stop);
       document.removeEventListener("visibilitychange", hide);
     };
   }, [recording]);
@@ -110,7 +113,7 @@ function Recorder({ notice }) {
     setError("");
     setWaiting(true);
     try {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       sample.current?.pause();
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!alive.current || document.hidden) {
@@ -171,7 +174,7 @@ function Recorder({ notice }) {
           <audio
             controls
             controlsList="nodownload"
-            onPlay={() => window.speechSynthesis?.cancel()}
+            onPlay={() => stopSpeech()}
             src={audio}
             ref={sample}
           />
@@ -241,7 +244,7 @@ export default function Practice({
     setErrors(missed);
     if (end) {
       setDone(true);
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       sound("win");
       finish({
         right: deck.length - missed.length,

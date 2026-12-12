@@ -1,3 +1,4 @@
+import { android } from "./device";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -408,7 +409,7 @@ function Round({
     sound("win");
   }
   const canSpeak = Boolean(
-    window.speechSynthesis && window.SpeechSynthesisUtterance,
+    android || (window.speechSynthesis && window.SpeechSynthesisUtterance),
   );
   const props = {
     sound,

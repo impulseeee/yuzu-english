@@ -1,3 +1,4 @@
+import { android } from "./device";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   BookOpen,
@@ -339,7 +340,15 @@ function Dictionary({
           ECDICT
         </a>{" "}
         ·{" "}
-        <a href="./ECDICT-LICENSE.txt" target="_blank" rel="noreferrer">
+        <a
+          href={
+            android
+              ? "https://github.com/skywind3000/ECDICT/blob/master/LICENSE"
+              : "./ECDICT-LICENSE.txt"
+          }
+          target="_blank"
+          rel="noreferrer"
+        >
           MIT 许可
         </a>
         。词典释义和考试分类供参考。

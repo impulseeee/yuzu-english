@@ -1,3 +1,4 @@
+import { android } from "./device";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
@@ -435,7 +436,7 @@ export function Modal({
     user: "学习档案",
     new: "添加学习者",
     level: "测测我的水平",
-    install: "安装到设备",
+    install: android ? "关于柚子英语" : "安装到设备",
   };
   function submit() {
     if (modal === "goal") {
@@ -542,7 +543,7 @@ export function Modal({
                 ["stats", "成长足迹", Trophy],
                 ["settings", "学习设置", Settings],
                 ["level", "测测我的水平", Lightbulb],
-                ["install", "安装到设备", Plus],
+                ["install", android ? "关于柚子英语" : "安装到设备", Plus],
               ].map(([id, label, I]) => (
                 <button key={id} onClick={() => open(id)}>
                   <I />
@@ -552,7 +553,7 @@ export function Modal({
               ))}
             </div>
             <p className="tip">
-              档案保存在本设备的当前浏览器中。清除浏览器数据会清空学习记录。
+              档案保存在本机。清除应用或网站数据会清空学习记录。
             </p>
           </>
         )}
@@ -657,8 +658,24 @@ export function Modal({
         {modal === "install" && (
           <div className="instructions">
             <Art name="yuzu" />
-            <h3>把柚子英语放到桌面</h3>
-            {location.protocol === "file:" ? (
+            <h3>
+              {android ? "柚子英语 · Android 1.0.0" : "把柚子英语放到桌面"}
+            </h3>
+            {android ? (
+              <>
+                <p>
+                  课程、游戏和英汉词典均可离线使用。朗读使用手机的英语语音包。录音只供本机回放。
+                </p>
+                <p>
+                  学习档案保存在本应用中，与网页端分开。卸载前可到「我的词库」导出个人词表。
+                </p>
+                <p>
+                  <a href="https://github.com/impulseeee/yuzu-english/releases">
+                    查看 GitHub 发布版本
+                  </a>
+                </p>
+              </>
+            ) : location.protocol === "file:" ? (
               <p>
                 当前是离线单文件版。保存此文件，双击即可随时学习。请在同一浏览器、同一路径打开，以保留进度。
               </p>

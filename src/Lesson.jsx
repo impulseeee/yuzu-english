@@ -1,3 +1,4 @@
+import { stopSpeech } from "./device";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -280,7 +281,7 @@ function Player({
     sound(idx === step.answer ? "correct" : "wrong");
   }
   function go(to) {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     if (to === steps.length) {
       if (guard.current) return;
       guard.current = true;
@@ -310,7 +311,7 @@ function Player({
     onStep(0);
   }
   function leave(to) {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     onExit(to);
   }
   const inPhase = steps.filter((s) => s.phase === step.phase);

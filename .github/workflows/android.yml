@@ -1,0 +1,58 @@
+name: Test published Android APK
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published Android version
+        default: v1.0.0
+        required: true
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p android-results "$RUNNER_TEMP/app"
+          gh release download "$TAG" -p '*.apk' -p SHA256SUMS.txt -D "$RUNNER_TEMP/app"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          (cd "$RUNNER_TEMP/app" && sha256sum -c SHA256SUMS.txt && "$tools" verify --verbose --print-certs *.apk) | tee android-results/signature.txt
+      - name: Boot Android 15 and install the APK
+        shell: bash
+        run: |
+          set -eo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chown "$(id -u)" /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager --install 'emulator' 'platform-tools' "$image" >/dev/null
+          echo no | avdmanager create avd -n yuzu -k "$image" -d pixel_6 --force
+          adb start-server
+          emulator -avd yuzu -no-window -no-boot-anim -no-snapshot -noaudio -gpu swiftshader_indirect -cores 2 -memory 3072 -no-metrics >android-results/emulator.txt 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 150 adb wait-for-device || { tail -60 android-results/emulator.txt; exit 1; }
+          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 3; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb install "$RUNNER_TEMP"/app/*.apk
+          python3 android/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-check
+          path: android-results/
+          retention-days: 7

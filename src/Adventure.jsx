@@ -1,3 +1,4 @@
+import { android } from "./device";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -316,7 +317,8 @@ export function FindWord({
   const blank = treasure ? null : blankFor(word);
   const prompt = treasure ? word.en : word.example;
   useEffect(() => {
-    if (treasure && autoplay && window.speechSynthesis) speak(word.en);
+    if (treasure && autoplay && (android || window.speechSynthesis))
+      speak(word.en);
   }, [word]);
   function answer(choice) {
     if (won || missed.includes(choice)) return;

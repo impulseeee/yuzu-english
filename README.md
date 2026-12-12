@@ -1,6 +1,8 @@
 # 柚子英语
 
-[打开柚子英语](https://impulseeee.github.io/yuzu-english/)
+[打开网页版](https://impulseeee.github.io/yuzu-english/) · [下载 Android 版 APK](https://github.com/impulseeee/yuzu-english/releases/download/v1.0.0/YuzuEnglish-1.0.0.apk) · [发布版本与校验文件](https://github.com/impulseeee/yuzu-english/releases/tag/v1.0.0)
+
+Android 版适用于 Android 8.0 及以上，建议更新 Android System WebView。安装包包含课程、游戏和整套英汉词典，不需要联网加载内容。使用本机英文语音包朗读。首次录音才申请麦克风权限。学习进度保存在本应用，和网页分开。可在「我的词库」中通过 CSV 转移个人词表。卸载前请先导出。iPhone 和 iPad 可用 Safari 打开网页版并添加到主屏幕。
 
 适合全家一起使用的中文英语学习应用。无需注册。点右上角的头像可以为不同学习者建立独立档案。首页齿轮可调整难度、每日目标、字号和语速。
 
@@ -44,3 +46,9 @@ curl -fL https://raw.githubusercontent.com/skywind3000/ECDICT/39cfb9672c0906b635
 python3 scripts/dictionary.py /tmp/yuzu-ecdict.csv
 python3 -m http.server --bind 127.0.0.1 --directory dist
 ```
+
+## Android 构建
+
+安装 JDK 17、Android Platform 35 和 Build Tools 35.0.1，设置 ANDROID_HOME。运行前述网页构建与词典生成步骤后，在项目根目录执行 `bash android/build.sh`。脚本编译 Android 源码、打包离线内容、校验资源，生成 `android/out/yuzu-unsigned.apk`。使用自己的签名密钥，通过 apksigner 签名后再安装。正式版更新需使用相同签名并递增版本号。签名文件与密码应单独保管。
+
+发布后，Android 工作流在 Android 15 模拟器上下载 Release 附件，校验 SHA-256 和签名，断网安装，检查首页、游戏地图、第一关和离线词典。截图与诊断记录作为工作流产物保留七天。

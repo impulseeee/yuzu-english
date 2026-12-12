@@ -77,6 +77,25 @@ def inspect(root, target):
     return "".join(labels), max(hits)[-2:] if hits else None, max(scroll)[1] if scroll else None
 
 
+def wait_for_launcher(root):
+    # The Pixel 6 image can show this OS dialog while finishing first boot.
+    # Never acknowledge errors from the app under test.
+    title = root.find(".//node[@resource-id='android:id/alertTitle']")
+    button = root.find(".//node[@resource-id='android:id/aerr_wait']")
+    if (title is None or title.get('package') != 'android'
+            or title.get('text') != "Pixel Launcher isn't responding"
+            or button is None or button.get('package') != 'android'
+            or button.get('text') != 'Wait' or button.get('enabled') != 'true'):
+        return False
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", button.get("bounds")))
+    if left < 0 or top < 0 or right <= left or bottom <= top:
+        return False
+    report("Waiting for the emulator's Pixel Launcher to finish booting")
+    adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
+    time.sleep(2)
+    return True
+
+
 def screen(name, markers, target=None):
     deadline = time.monotonic() + 45
     seen = [False] * len(markers)
@@ -90,6 +109,8 @@ def screen(name, markers, target=None):
             root = tree(prefix)
         except ERRORS as exc:
             report(f"{prefix}: {exc}")
+            continue
+        if wait_for_launcher(root):
             continue
         text, hit, area = inspect(root, target)
         report(f"{prefix}: {text[:180] or 'No visible WebView labels'}")

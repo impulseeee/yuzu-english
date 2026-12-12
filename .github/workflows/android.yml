@@ -62,6 +62,9 @@ jobs:
           adb shell cmd connectivity airplane-mode enable
           adb shell svc wifi disable
           adb install "$RUNNER_TEMP"/app/*.apk
+          sleep 12
+          adb shell cmd connectivity airplane-mode | grep -i enabled
+          adb shell cmd wifi status
           python3 android/smoke.py
       - uses: actions/upload-artifact@v4
         if: always()

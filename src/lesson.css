@@ -1,0 +1,509 @@
+.y-lesson {
+  --yl-accent: #bf4b0d;
+  --yl-soft: #fff2e5;
+  --yl-line: #e7ebf2;
+  --yl-blue: #2b65bc;
+  max-width: 49rem;
+  margin: 0 auto;
+  width: 100%;
+  color: var(--ink);
+  padding: 0 0 1.5rem;
+  outline: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.y-lesson h1,
+.y-lesson h2,
+.y-lesson p {
+  margin: 0;
+}
+.y-lesson button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  gap: 0.45rem;
+  text-align: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+  transition:
+    transform 0.16s,
+    background 0.16s,
+    border-color 0.16s;
+}
+.y-lesson button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.y-lesson button:focus-visible {
+  outline: 3px solid #4274d8;
+  outline-offset: 3px;
+}
+.y-lesson button:disabled {
+  cursor: default;
+}
+.y-lesson svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 2.35;
+}
+.y-lesson .yl-head,
+.y-lesson .yl-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.y-lesson .yl-head h1 {
+  font-weight: 850;
+  flex: 1;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.y-lesson .yl-head span {
+  color: #52647a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.y-lesson .yl-head button {
+  width: 2.8rem;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid var(--yl-line);
+  flex-shrink: 0;
+}
+.y-lesson .yl-meter {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.18rem 0 0.95rem;
+  font-weight: 700;
+  color: #6b788d;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.y-lesson .yl-meter > div {
+  flex: 1;
+}
+.y-lesson .yl-meter > div > div {
+  height: 0.48rem;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: #e4e9f1;
+  margin-bottom: 0.5rem;
+}
+.y-lesson .yl-meter i {
+  background: linear-gradient(to right, #ffad47, #ff861c);
+  display: block;
+  height: 100%;
+  border-radius: 2rem;
+  transition: width 0.3s;
+}
+.y-lesson .yl-lit,
+.y-lesson .yl-counter {
+  color: var(--yl-accent);
+}
+.y-lesson .yl-body {
+  text-align: center;
+  background: #fff;
+  border-radius: 1.6rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--yl-line);
+  box-shadow: 0 6px 15px #334e7010;
+}
+.y-lesson .yl-slide {
+  position: relative;
+  animation: yl-in 0.24s ease-out;
+}
+@keyframes yl-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.45rem);
+  }
+}
+.y-lesson .yl-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.86rem;
+  background: var(--yl-soft);
+  border-radius: 2rem;
+  font-weight: 750;
+  font-size: 0.9rem;
+}
+.y-lesson .yl-save {
+  position: absolute;
+  top: -0.4rem;
+  right: 0;
+  color: #637088;
+}
+.y-lesson .yl-save[aria-pressed="true"] {
+  color: #dc3a5e;
+}
+.y-lesson .yl-word h2 {
+  font-size: clamp(2.35rem, 5vw, 3.5rem);
+  font-weight: 850;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  margin: 1.6rem 0 0.32rem;
+}
+.y-lesson .yl-ipa {
+  font:
+    1.1rem/1.5 "Arial",
+    "Helvetica",
+    sans-serif;
+  color: var(--muted);
+}
+.y-lesson .yl-word > strong {
+  display: block;
+  font-size: 1.4rem;
+  margin-top: 0.55rem;
+}
+.y-lesson .yl-audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+.y-lesson .yl-audio button,
+.y-lesson .yl-reveal {
+  border-radius: 2rem;
+  padding: 0.52rem 0.95rem;
+  color: var(--yl-blue);
+  background: #eaf4ff;
+}
+.y-lesson .yl-audio button + button {
+  background: #f1f4f9;
+  color: #51647c;
+}
+.y-lesson .yl-example {
+  padding: 0.75rem 1rem 1rem;
+  background: #f5f9ff;
+  border-radius: 1.1rem;
+  margin-top: 1.6rem;
+}
+.y-lesson .yl-example button {
+  font-size: 1.22rem;
+}
+.y-lesson .yl-example svg {
+  color: var(--yl-blue);
+}
+.y-lesson .yl-example p,
+.y-lesson .yl-talk small,
+.y-lesson .yl-talk p,
+.y-lesson .yl-question > p,
+.y-lesson .yl-result > p {
+  font-size: 1rem;
+  color: #58697f;
+}
+.y-lesson .yl-controls {
+  border-top: 1px solid var(--yl-line);
+  padding-top: 1.3rem;
+  margin-top: 1.7rem;
+}
+.y-lesson .yl-controls button:first-child {
+  color: #5e6f85;
+  padding: 0 0.55rem;
+}
+.y-lesson .yl-controls button:first-child:disabled {
+  visibility: hidden;
+}
+.y-lesson .yl-main {
+  border-radius: 1rem;
+  background: var(--orange);
+  color: #fff;
+  min-height: 3.15rem;
+  padding: 0.6rem 1.6rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 0.2rem 0 #e06110;
+}
+.y-lesson .yl-main:disabled {
+  background: #e8edf5;
+  box-shadow: none;
+  color: #647182;
+}
+.y-lesson .yl-talk,
+.y-lesson .yl-question {
+  max-width: 34rem;
+  margin: auto;
+}
+.y-lesson .yl-talk h2,
+.y-lesson .yl-question h2 {
+  font-size: clamp(1.4rem, 3vw, 1.95rem);
+  line-height: 1.35;
+  margin: 1.2rem 0;
+}
+.y-lesson .yl-question > p {
+  margin-top: 1.06rem;
+}
+.y-lesson .yl-question > p + h2 {
+  margin: 0.4rem 0;
+  font-size: 2.15rem;
+}
+.y-lesson .yl-options {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.2rem 0 0.75rem;
+}
+.y-lesson .yl-options button {
+  min-height: 3.4rem;
+  background: white;
+  text-align: left;
+  justify-content: start;
+  gap: 0.8rem;
+  border: 2px solid #e5eaf1;
+  border-radius: 1rem;
+  padding: 0.55rem 0.9rem;
+  box-shadow: 0 2px 0 #e5eaf1;
+  font-size: 1.09rem;
+}
+.y-lesson .yl-options b,
+.y-lesson .yl-turn b {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  background: #f2f5fa;
+  color: #54657b;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.67rem;
+  font-size: 0.95rem;
+}
+.y-lesson .yl-options svg {
+  margin-left: auto;
+}
+.y-lesson .yl-options .yl-ok {
+  background: #effdf5;
+  border-color: #72d39b;
+  color: #14774c;
+  box-shadow: none;
+}
+.y-lesson .yl-options .yl-oops {
+  background: #fff5f3;
+  border-color: #f9bba9;
+  color: #b24c32;
+  box-shadow: none;
+}
+.y-lesson .yl-options :is(.yl-ok, .yl-oops) b {
+  color: inherit;
+  background: #ffffffb5;
+}
+.y-lesson .yl-feedback,
+.y-lesson .yl-tip {
+  background: #effbf4;
+  color: #186f49;
+  border-radius: 1rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+}
+.y-lesson .yl-feedback button {
+  margin-top: 0.25rem;
+}
+.y-lesson .yl-help {
+  color: var(--yl-accent);
+}
+.y-lesson .yl-again {
+  color: #aa4d33;
+  margin: 0.7rem 0 0;
+}
+.y-lesson .yl-tip {
+  color: #935010;
+  background: #fff6e7;
+  margin-top: 0.4rem;
+}
+.y-lesson .yl-turn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+  margin: 1rem 0;
+}
+.y-lesson .yl-turn b {
+  border-radius: 50%;
+  background: #ffebd5;
+  color: #9d4b09;
+}
+.y-lesson .yl-turn > div {
+  background: #f4f7fb;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.3rem 1.35rem 1.35rem;
+  min-width: 0;
+}
+.y-lesson .yl-turn strong {
+  font-size: 1.18rem;
+}
+.y-lesson .yl-turn-1 {
+  flex-direction: row-reverse;
+}
+.y-lesson .yl-turn-1 b {
+  background: #cdebff;
+  color: #275aaf;
+}
+.y-lesson .yl-turn-1 > div {
+  background: #eaf4ff;
+  border-radius: 1.35rem 0.3rem 1.35rem 1.35rem;
+}
+.y-lesson .yl-turn .yl-audio {
+  justify-content: flex-start;
+  margin: 0.35rem 0 0;
+}
+.y-lesson .yl-turn button {
+  color: var(--yl-blue);
+  background: white;
+  font-size: 0.93rem;
+}
+.y-lesson .yl-reveal {
+  margin-top: 0.6rem;
+}
+.y-lesson .yl-result img {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+}
+.y-lesson .yl-result h1 {
+  font-size: 1.7rem;
+}
+.y-lesson .yl-prize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: #ae570b;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0.65rem 0;
+}
+.y-lesson .yl-prize svg {
+  color: #ffb21e;
+}
+.y-lesson .yl-review {
+  background: #f6f9fe;
+  text-align: left;
+  padding: 1rem 1.4rem;
+  border-radius: 1.2rem;
+  margin-top: 1.25rem;
+}
+.y-lesson .yl-review > div {
+  border-top: 1px solid #e2e9f2;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0;
+}
+.y-lesson .yl-review p:last-child {
+  color: #53667d;
+}
+.y-lesson .yl-review button {
+  color: var(--yl-blue);
+}
+.y-lesson .yl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1.7rem;
+}
+@media (hover: hover) {
+  .y-lesson .yl-options button:enabled:hover {
+    border-color: #ffba7e;
+    background: #fffaf4;
+  }
+  .y-lesson .yl-main:enabled:hover {
+    background: #ee6d13;
+    transform: translateY(-1px);
+  }
+  .y-lesson .yl-audio button:hover {
+    background: #dcecff;
+  }
+  .y-lesson .yl-save:hover {
+    color: #dd3e60;
+  }
+}
+@media (max-width: 520px) {
+  .y-lesson .yl-meter {
+    font-size: 0.82rem;
+    gap: 0.35rem;
+  }
+  .y-lesson .yl-head h1 {
+    font-size: 1.15rem;
+  }
+  .y-lesson .yl-body {
+    border-radius: 1.2rem;
+  }
+  .y-lesson .yl-word h2 {
+    margin-top: 1.2rem;
+  }
+  .y-lesson .yl-counter {
+    font-size: 0.82rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .y-lesson .yl-slide:has(.yl-word) .yl-counter {
+    display: flex;
+    width: fit-content;
+  }
+  .y-lesson .yl-save {
+    font-size: 0.9rem;
+  }
+  .y-lesson .yl-options button {
+    font-size: 1rem;
+    padding: 0.6rem;
+    gap: 0.6rem;
+  }
+  .y-lesson .yl-controls {
+    margin-top: 1.2rem;
+  }
+  .y-lesson .yl-main {
+    padding: 0.55rem 1rem;
+  }
+  .y-lesson .yl-controls button:first-child {
+    padding: 0;
+  }
+  .y-lesson .yl-turn > div {
+    padding: 0.8rem;
+  }
+  .y-lesson .yl-turn {
+    gap: 0.4rem;
+  }
+  .y-lesson .yl-turn .yl-audio {
+    gap: 0.35rem;
+  }
+  .y-lesson .yl-turn button {
+    font-size: 0.875rem;
+    padding: 0.3rem 0.55rem;
+    gap: 0.3rem;
+  }
+  .y-lesson .yl-actions {
+    gap: 0.65rem 1.3rem;
+  }
+  .y-lesson .yl-actions .yl-main {
+    width: 100%;
+  }
+}
+@media (max-width: 365px) {
+  .y-lesson .yl-meter {
+    font-size: 0.75rem;
+  }
+  .y-lesson .yl-body {
+    padding: 0.95rem 0.8rem;
+  }
+  .y-lesson .yl-main {
+    padding: 0.5rem 0.7rem;
+  }
+  .y-lesson .yl-audio button {
+    padding: 0.4rem 0.65rem;
+  }
+  .y-lesson .yl-turn b {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .y-lesson .yl-slide {
+    animation: none;
+  }
+  .y-lesson button,
+  .y-lesson .yl-meter i {
+    transition: none;
+  }
+}

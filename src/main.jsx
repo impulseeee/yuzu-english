@@ -8,11 +8,15 @@ import React, {
 import { createRoot } from "react-dom/client";
 import "./base.css";
 import { courses } from "./content";
+import { usePersonal, personalFor } from "./personal";
+import Library from "./Library";
+import { coursePlan, recommend, afterLesson, vocabulary } from "./catalog";
 import {
   storageKey,
   readState,
   wordKey,
-  unique,
+  trackKey,
+  changeTrack,
   record,
   reviewItems,
   updateTime,
@@ -20,14 +24,13 @@ import {
   shuffle,
 } from "./model";
 import Home, { Header } from "./Home";
-import { CourseList, Library, Modal } from "./Panels";
+import { CourseList, Modal } from "./Panels";
 import Lesson from "./Lesson";
 import Games from "./Games";
 import Practice from "./Practice";
 import Reading from "./Reading";
 import "./pages.css";
 
-const words = unique(courses.flatMap((l) => l.words));
 const audioRef = { current: null };
 function tone(type) {
   try {
@@ -203,20 +206,17 @@ function App() {
   function sound(type) {
     if (p.sfx) tone(type);
   }
-  const seq = [
-    ...courses.filter((c) => c.level >= p.level),
-    ...courses.filter((c) => c.level < p.level),
-  ];
-  const current =
-    courses.find((c) => c.id === p.current) ||
-    seq.find((c) => !p.completed.includes(c.id)) ||
-    seq[0];
+  const plan = useMemo(() => coursePlan(p.age, p.level), [p.age, p.level]);
+  const current = recommend(plan, p);
   const lesson = courses.find((c) => c.id === lessonId) || current;
-  function start(c) {
-    patch({ current: c.id, level: c.level });
+  function start(c, age = p.age) {
+    patch((old) => ({ ...changeTrack(old, age, c.level), current: c.id }));
     go("lesson", { lessonId: c.id });
   }
-  const isFav = (w) => p.fav.includes(wordKey(w));
+  const library = usePersonal(p.id, setDb);
+  const { personal, words } = library;
+  const favorites = useMemo(() => new Set(p.fav), [p.fav]);
+  const isFav = (w) => favorites.has(wordKey(w));
   function toggleFav(w) {
     const k = wordKey(w);
     patch((old) => ({
@@ -227,18 +227,23 @@ function App() {
     }));
     notice(isFav(w) ? "已取消收藏" : "已收藏到我的词库");
   }
-  const due = useMemo(() => reviewItems(p, words, today), [p.learned, today]);
+  const due = useMemo(
+    () => reviewItems(p, words, today),
+    [p.learned, today, words],
+  );
   const pool = useMemo(
-    () =>
-      unique(
-        courses.filter((c) => c.level === p.level).flatMap((c) => c.words),
-      ),
-    [p.level],
+    () => [
+      ...personalFor(personal, p.age, p.level),
+      ...vocabulary(p.age, p.level),
+    ],
+    [p.age, p.level, personal],
   );
   function practice(kind, list) {
     go(kind, {
       custom:
-        list && kind === "review" && !list.every((w) => due.includes(w))
+        list &&
+        kind === "review" &&
+        !list.every((w) => p.learned[wordKey(w)]?.due <= today)
           ? shuffle(list)
           : list,
     });
@@ -247,8 +252,7 @@ function App() {
     patch((old) => record(old, page, result, lessonId));
   }
   const onExit = (action) => {
-    if (action === "next")
-      start(courses[(courses.indexOf(lesson) + 1) % courses.length]);
+    if (action === "next") start(afterLesson(plan, lesson, p.completed));
     else go("home");
   };
   const shared = {
@@ -272,16 +276,27 @@ function App() {
       <main className="shell main-y" key={p.id + "-" + (route.nonce || 0)}>
         {page === "home" && (
           <Home
-            {...{ profile: p, go, open, start, current, practice, speak, due }}
+            {...{
+              profile: p,
+              go,
+              open,
+              start,
+              current,
+              plan,
+              practice,
+              speak,
+              due,
+            }}
           />
         )}
         {page === "courses" && (
-          <CourseList profile={p} {...{ go, start, open }} />
+          <CourseList profile={p} {...{ go, start, open, patch }} />
         )}
         {page === "library" && (
           <Library
             profile={p}
-            {...{ words, due, speak, toggleFav, isFav, practice }}
+            {...library}
+            {...{ speak, toggleFav, isFav, practice, notice }}
           />
         )}
         {page === "lesson" && (
@@ -299,7 +314,17 @@ function App() {
             }
           />
         )}
-        {page === "games" && <Games {...shared} pool={pool} />}
+        {page === "games" && (
+          <Games
+            key={trackKey(p)}
+            {...shared}
+            pool={pool}
+            custom={custom}
+            profile={p}
+            progress={p.gameMap[trackKey(p)] || {}}
+            open={open}
+          />
+        )}
         {page === "reading" && <Reading {...shared} level={p.level} />}
         {["listen", "speak", "cards", "review"].includes(page) && (
           <Practice {...shared} kind={page} {...{ pool, custom }} />
@@ -309,6 +334,7 @@ function App() {
         <Modal
           key={modal}
           profile={p}
+          page={page}
           people={db.people}
           {...{ patch, open, modal, activate, go, speak, notice }}
           install={

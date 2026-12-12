@@ -346,6 +346,135 @@ const stories = [
       ],
     ],
   },
+  {
+    title: "What the Map Left Out",
+    zh: "地图上没有的那条路",
+    art: "🗺️ 🐌",
+    color: "#ddf2c2",
+    lines: [
+      [
+        "Before our village fair, I drew a map of the quickest routes between the stalls.",
+        "村里的集市开张前，我画了一张地图，标出了摊位之间最快的路线。",
+      ],
+      [
+        "My little cousin June frowned at the thick blue line that cut across the square.",
+        "小表妹琼看着横穿广场的蓝色粗线，皱起了眉头。",
+      ],
+      [
+        "“But if you go that way,” she said, “you miss the snails.”",
+        "她说：“可是走那边，你就看不到蜗牛了。”",
+      ],
+      [
+        "She led me along a winding path where tiny shells gleamed beneath the leaves.",
+        "她领着我沿一条弯弯曲曲的小径走，叶子底下有小小的蜗牛壳在闪光。",
+      ],
+      [
+        "By the time we reached the bread stall, the shortest route seemed like a missed opportunity.",
+        "到面包摊时，我反倒觉得走捷径会错过不少乐趣。",
+      ],
+      [
+        "I handed June a green pencil and asked her to mark the places worth slowing down for.",
+        "我递给琼一支绿铅笔，请她标出那些值得放慢脚步的地方。",
+      ],
+      [
+        "Soon the map featured a singing baker, a crooked pear tree and a puddle that reflected the clock tower.",
+        "不一会儿，地图上就多了一位爱唱歌的面包师、一棵歪脖子梨树和一汪映着钟楼的小水洼。",
+      ],
+      [
+        "Visitors kept asking how long the green route took.",
+        "游客们不停地问走绿色路线要花多长时间。",
+      ],
+      [
+        "June wrote the answer in the corner of the map. “As long as you like.”",
+        "琼把答案写在了地图一角。“你想走多久，就走多久。”",
+      ],
+    ],
+    questions: [
+      [
+        "Why did the narrator give June a pencil?",
+        [
+          "To erase an error in the distance.",
+          "To add experiences the original map ignored.",
+          "To calculate the time to the bakery.",
+        ],
+        1,
+        "原图只标最快的路。看到蜗牛后，叙述者想让琼把值得驻足的地方也画出来。",
+      ],
+      [
+        "What does June's last line suggest?",
+        [
+          "The fair is open all night.",
+          "The green route is closed.",
+          "Visitors can explore at their own pace.",
+        ],
+        2,
+        "As long as you like 让游客按自己的节奏探索，和开头追求速度的想法相呼应。",
+      ],
+    ],
+  },
+  {
+    title: "The Quietest Part",
+    zh: "整场演出最安静的时刻",
+    art: "🎻 🪟",
+    color: "#e6e3ff",
+    lines: [
+      [
+        "For weeks, our orchestra had struggled with a passage that ended in four beats of silence.",
+        "有一段乐曲以四拍休止收尾，我们乐团为它苦练了好几个星期。",
+      ],
+      [
+        "Some of us rushed the pause, as though silence were a mistake to be corrected.",
+        "有些人急着跳过停顿，仿佛安静是个需要纠正的错误。",
+      ],
+      [
+        "At the final rehearsal, our conductor opened a window overlooking the market.",
+        "最后一次排练时，指挥打开了一扇朝向市场的窗户。",
+      ],
+      [
+        "“This time,” she said, “listen for the instrument we forgot to invite.”",
+        "她说：“这一次，听听那件我们忘了邀请的乐器。”",
+      ],
+      [
+        "When our bows came to a halt, a bicycle bell rang twice in the street below.",
+        "琴弓停下时，楼下街道上传来了两声自行车铃响。",
+      ],
+      ["For once, nobody came in early.", "这一次，终于没有人抢拍。"],
+      [
+        "On the night of the concert the window was shut, yet the pause felt just as full.",
+        "音乐会当晚窗户关着，那段停顿却同样充实。",
+      ],
+      [
+        "I heard a sleeve brush a seat and a child draw a long breath.",
+        "我听见衣袖擦过座椅的声音，还有一个孩子深深吸气的声音。",
+      ],
+      [
+        "Only then did I realize that the missing instrument had never been a bicycle bell.",
+        "直到那时我才明白，那件缺席的乐器从来就不是自行车铃。",
+      ],
+    ],
+    questions: [
+      [
+        "How did the conductor change the players' behavior?",
+        [
+          "She gave them a reason to listen during the pause.",
+          "She added a fifth beat.",
+          "She asked them to play louder.",
+        ],
+        0,
+        "指挥让大家在休止时主动倾听，于是没有人提前奏响下一拍。",
+      ],
+      [
+        "What is the strongest interpretation of the missing instrument?",
+        [
+          "A broken violin.",
+          "The sounds of the world around the players.",
+          "A bell hidden beneath the stage.",
+        ],
+        1,
+        "市场里是车铃声，音乐厅里是衣袖和呼吸声。两处细节都说明，所谓乐器指周围环境里的声音。",
+      ],
+    ],
+  },
 ];
 
 function Cover({ story }) {

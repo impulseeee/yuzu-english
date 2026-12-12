@@ -1,39 +1,51 @@
-export const levels = ["启蒙乐园", "日常入门", "实用进阶", "自在表达"];
-export const paths = [
+export const levels = [
+  "零基础",
+  "日常入门",
+  "实用进阶",
+  "自在表达",
+  "深度表达",
+];
+export const levelGuides = [
+  "认识常用词，跟着读简单句。",
+  "听懂简短问答，能提出简单请求。",
+  "在生活场景里交流，能说出具体细节。",
+  "讲述经历，说明原因和自己的看法。",
+  "结合上下文推断含义，比较观点并举例论证。",
+];
+export const ages = [
+  { name: "儿童", range: "4–8 岁", face: "🐣", goal: 5, speed: 0.75, level: 0 },
   {
-    name: "少儿启蒙",
-    desc: "认识单词，玩中学",
-    face: "🐣",
-    level: 0,
-    goal: 5,
-    speed: 0.75,
-  },
-  {
-    name: "校园成长",
-    desc: "练听说，学会表达",
+    name: "学生",
+    range: "9–17 岁",
     face: "🎒",
-    level: 1,
     goal: 10,
     speed: 0.9,
-  },
-  {
-    name: "成人实用",
-    desc: "日常沟通与职场",
-    face: "☕",
-    level: 2,
-    goal: 15,
-    speed: 1,
-  },
-  {
-    name: "轻松慢学",
-    desc: "大字、慢速、短练习",
-    face: "🌿",
     level: 1,
+  },
+  { name: "成人", range: "18–59 岁", face: "☕", goal: 15, speed: 1, level: 2 },
+  {
+    name: "银龄",
+    range: "60 岁以上",
+    face: "🌿",
     goal: 5,
     speed: 0.65,
+    level: 1,
     large: true,
   },
 ];
+export const paths = ages;
+export const ageLabel = (age) => ages[age]?.name || "不限年龄";
+export const trackKey = ({ age, level }) => age + "/" + level;
+export function changeTrack(profile, age, level) {
+  return {
+    ...profile,
+    age,
+    level,
+    path: age === profile.age ? profile.path : age,
+    current:
+      age === profile.age && level === profile.level ? profile.current : null,
+  };
+}
 export const quotes = [
   ["Every day is a new start.", "每一天都是新的开始。"],
   ["Good things take time.", "美好的事物值得等待。"],
@@ -67,9 +79,13 @@ export function offsetDay(n, from = new Date()) {
 export function newProfile(name = "小柚子", path = -1) {
   const settings = paths[path] || { goal: 10, level: 0, speed: 0.85 };
   return {
-    id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),
+    id:
+      crypto.randomUUID?.() ??
+      Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),
     name,
     path,
+    age: path,
+    gameMap: {},
     level: settings.level,
     goal: settings.goal,
     speed: settings.speed,
@@ -101,7 +117,10 @@ export function readState() {
         .filter((p) => p && typeof p.name === "string" && p.id)
         .map((saved) => {
           const p = { ...newProfile(), ...saved };
-          for (const k of ["steps", "history", "learned"])
+          // Earlier profiles had a pace preset, not a declared age.
+          if (!ages[p.age] || !Number.isInteger(p.age)) p.age = -1;
+          if (!levels[p.level] || !Number.isInteger(p.level)) p.level = 0;
+          for (const k of ["steps", "history", "learned", "gameMap"])
             if (!p[k] || typeof p[k] !== "object") p[k] = {};
           for (const k of ["completed", "fav"])
             if (!Array.isArray(p[k])) p[k] = [];
@@ -166,11 +185,31 @@ export function record(p, kind, result, lessonId) {
   if (kind === "listen") d.listens++;
   if (kind === "speak") d.spoken++;
   if (kind === "cards" || kind === "review") d.words += words.size;
-  if (kind === "games") d.games++;
+  let gameMap = p.gameMap || {};
+  if (kind === "games") {
+    d.games++;
+    const { stageId, stageStars } = result;
+    if (
+      Number.isInteger(stageId) &&
+      stageId > 0 &&
+      [1, 2, 3].includes(stageStars)
+    ) {
+      const key = trackKey(p);
+      const progress = gameMap[key] || {};
+      gameMap = {
+        ...gameMap,
+        [key]: {
+          ...progress,
+          [stageId]: Math.max(progress[stageId] || 0, stageStars),
+        },
+      };
+    }
+  }
   const points = result.stars || 0;
   d.stars += points;
   return {
     ...p,
+    gameMap,
     learned,
     steps,
     completed,
@@ -242,4 +281,16 @@ export const achievements = [
       ),
   ],
   ["探索家", "学完 12 节课", "🚀", (p) => p.completed.length >= 12],
+  [
+    "闯关新星",
+    "第一次三星过关",
+    "🏅",
+    (p) => Object.values(p.gameMap).some((m) => Object.values(m).includes(3)),
+  ],
+  [
+    "百词小达人",
+    "学习 100 个词条",
+    "🎓",
+    (p) => Object.keys(p.learned).length >= 100,
+  ],
 ];

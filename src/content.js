@@ -1,9 +1,14 @@
+import young from './topicsYoung.js';
+import life from './topicsLife.js';
+import advanced from './topicsAdvanced.js';
+
 // One block per lesson: header, six vocabulary rows, four dialogue turns,
 // and two contextual questions. Pronunciations follow General American English.
 function lesson(block) {
   const lines = block.trim().split("\n").map(s => s.trim().split("|"));
   const [id, icon, title, en, tip] = lines.shift();
-  const level = "abcd".indexOf(id[0]);
+  const level = "abcde".indexOf(id[0]);
+  const age = id.includes("-") ? Number(id[1]) : -1;
   const words = lines.splice(0, 6).map(([en, zh, sound, example, translation]) => ({
     en, zh, ipa: "/" + sound + "/", example, translation
   }));
@@ -11,7 +16,7 @@ function lesson(block) {
   const quiz = lines.map(([q, a, b, c, n, why]) => ({
     q, options: [a, b, c], answer: Number(n), why
   }));
-  return { id, level, title, en, icon, tip, words, dialogue, quiz };
+  return { id, level, age, title, en, icon, tip, words, dialogue, quiz };
 }
 
 export const courses = [
@@ -374,5 +379,8 @@ How did that turn into a good thing?|那怎么又变成了好事呢？
 We found a local music festival. In the end, we danced all afternoon!|我们发现了当地的音乐节，最后跳了一下午的舞！
 讲故事时，哪组短语最适合依次引出开头和结局？|At first / In the end|In the end / At first|Right now / At first|0|At first 交代起初的情况，In the end 引出最终结果。
 根据对话，这次意外带来了什么惊喜？|火车票免费了|遇上了音乐节，跳了一下午舞|住进了一家新酒店|1|他们错过火车，却发现了当地的音乐节。danced all afternoon 表示跳了一下午的舞。
-`)
+`),
+  ...advanced.map(lesson),
+  ...young.map(lesson),
+  ...life.map(lesson),
 ];

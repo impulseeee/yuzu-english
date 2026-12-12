@@ -23,6 +23,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node standalone.mjs
+      - name: Build searchable dictionary separately from the offline app
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/skywind3000/ECDICT/39cfb9672c0906b63569e0453c2e6abfb9ab182a/ecdict.csv \
+            -o "$RUNNER_TEMP/ecdict.csv"
+          python3 scripts/dictionary.py "$RUNNER_TEMP/ecdict.csv"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

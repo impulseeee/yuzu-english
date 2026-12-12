@@ -22,9 +22,9 @@ import {
   streak,
   quotes,
   paths,
+  ageLabel,
   levels,
 } from "./model";
-import { courses } from "./content";
 
 export function Art({ name, ...props }) {
   return (
@@ -100,7 +100,7 @@ const modes = [
   ["cards", "单词记忆", "轻松记单词"],
   ["listen", "听力训练", "听懂每一句"],
   ["speak", "口语跟读", "大胆开口说"],
-  ["games", "趣味游戏", "边玩边巩固"],
+  ["games", "趣味游戏", "闯关摘星星"],
 ];
 export function Goal({ profile: p, open }) {
   const today = dayKey(),
@@ -192,6 +192,7 @@ export default function Home({
   open,
   start,
   current,
+  plan,
   practice,
   speak,
   due,
@@ -216,8 +217,9 @@ export default function Home({
       d.listens > 0,
     ],
   ];
-  const order = courses.findIndex((c) => c.id === current.id) + 1;
-  const done = p.completed.length === courses.length;
+  const order =
+    plan.filter((c) => c.level === current.level).indexOf(current) + 1;
+  const done = plan.every((c) => p.completed.includes(c.id));
   return (
     <div className="home">
       <div className="hero-row">
@@ -226,7 +228,10 @@ export default function Home({
           <div className="hero-content">
             <h1>Hello, 你好！</h1>
             <p className={current.title.length > 6 ? "long" : ""}>
-              第 {order} 课 <span>·</span> <b>{current.title}</b>
+              {p.age < 0 && !current.level
+                ? "第 " + order + " 课"
+                : "L" + (current.level + 1) + " 第 " + order + " 课"}{" "}
+              <span>·</span> <b>{current.title}</b>
             </p>
             <button className="launch" onClick={() => start(current)}>
               <Play fill="currentColor" />
@@ -240,7 +245,17 @@ export default function Home({
         </section>
         <Goal {...{ profile: p, open }} />
       </div>
-      <h2 className="practice-title">专项练习</h2>
+      <div className="practice-head">
+        <h2 className="practice-title">专项练习</h2>
+        <button
+          className="track-link"
+          onClick={() => open("path")}
+          aria-label="选择年龄和英语水平"
+        >
+          {p.age < 0 ? "选择年龄" : ageLabel(p.age)} · {levels[p.level]}{" "}
+          <ChevronDown size={17} strokeWidth={2.6} />
+        </button>
+      </div>
       <div className="modes">
         {modes.map(([id, name, desc]) => (
           <button
@@ -342,8 +357,8 @@ export default function Home({
           <ChevronRight />
         </button>
       </div>
-      <button className="path-name" onClick={() => open("settings")}>
-        {paths[p.path]?.name || "自由学习"} · {levels[p.level]}　切换学习模式{" "}
+      <button className="path-name" onClick={() => open("path")}>
+        {ageLabel(p.age)} · {levels[p.level]}　调整分级{" "}
         <ChevronRight size={16} />
       </button>
     </div>

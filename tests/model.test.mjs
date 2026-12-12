@@ -28,8 +28,8 @@ const text = (value, field) => {
   assert.ok(value.trim() && !value.includes("undefined"), field);
 };
 
-test("课程标识可以唯一定位到四个难度的每一课", () => {
-  assert.equal(levels.length, 4);
+test("课程标识可以唯一定位到五个难度的每一课", () => {
+  assert.equal(levels.length, 5);
   assert.equal(new Set(courses.map((c) => c.id)).size, courses.length);
   for (const c of courses) {
     for (const key of ["id", "icon", "title", "en", "tip"])
@@ -94,7 +94,7 @@ test("每课的测验有三个不同的选项、有效答案下标和解释", ()
   }
 });
 
-test("四个难度各自的词库都能提供一整轮配对、拼词和组句题目", () => {
+test("五个难度各自的词库都能提供一整轮配对、拼词和组句题目", () => {
   for (const level of levels.keys()) {
     const pool = unique(
       courses.filter((c) => c.level === level).flatMap((c) => c.words),

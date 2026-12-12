@@ -5,48 +5,42 @@ import {
   BookOpen,
   Check,
   Plus,
-  Volume2,
   Trophy,
-  ArrowLeft,
-  ArrowRight,
-  Star,
-  RefreshCw,
   X,
-  Heart,
   Lightbulb,
-  BookMarked,
-  ChartNoAxesColumn,
   Settings,
-  Pencil,
-  Turtle,
-  Headphones,
 } from "lucide-react";
 import {
   levels,
+  ages,
+  ageLabel,
+  levelGuides,
+  changeTrack,
   paths,
-  wordKey,
   achievements,
   newProfile,
-  streak,
   offsetDay,
-  dayKey,
-  stages,
   active,
 } from "./model";
 import { courses } from "./content";
+import { coursesFor, fits } from "./catalog";
 import { Art } from "./Home";
-import { Fav, Voice } from "./Practice";
-export function CourseList({ profile: p, start, go, open }) {
-  const [level, change] = useState(p.level);
+
+export function CourseList({ profile: p, start, go, open, patch }) {
   const [q, setQ] = useState("");
-  const list = courses.filter((c) =>
-    q.trim()
-      ? [c.title, c.en, ...c.words.flatMap((w) => [w.zh, w.en])]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.toLowerCase().trim())
-      : c.level === level,
-  );
+  const keyword = q.trim().toLowerCase();
+  const group = coursesFor(p.age, p.level);
+  const list = keyword
+    ? courses.filter((c) =>
+        [c.title, c.en, ...c.words.flatMap((w) => [w.zh, w.en])].some((v) =>
+          v.toLowerCase().includes(keyword),
+        ),
+      )
+    : group;
+  function choose(age, level) {
+    patch((old) => changeTrack(old, age, level));
+    setQ("");
+  }
   return (
     <section className="browse">
       <div className="page-heading">
@@ -54,7 +48,7 @@ export function CourseList({ profile: p, start, go, open }) {
           <h1>全部课程</h1>
           <p>
             已完成 {p.completed.length} / {courses.length} 课 ·
-            自由选择感兴趣的主题
+            分级同步至首页、练习和闯关
           </p>
         </div>
         <div className="tools">
@@ -68,37 +62,71 @@ export function CourseList({ profile: p, start, go, open }) {
           </button>
         </div>
       </div>
-      <div className="toolstrip">
-        <div className="chips">
-          {levels.map((l, i) => (
+      <div className="course-bands y-card">
+        <div className="age-bands" role="group" aria-label="年龄段">
+          {[{ name: "不限年龄", range: "全部主题", face: "🌏" }, ...ages].map(
+            ({ name, range, face }, i) => (
+              <button
+                key={name}
+                aria-pressed={p.age === i - 1}
+                onClick={() => choose(i - 1, p.level)}
+              >
+                <span>{face}</span>
+                <div>
+                  <b>{name}</b>
+                  <small>{range}</small>
+                </div>
+              </button>
+            ),
+          )}
+        </div>
+        <div className="level-bands" role="group" aria-label="英语水平">
+          {levels.map((level, i) => (
             <button
-              key={l}
-              aria-pressed={level === i && !q.trim()}
-              onClick={() => {
-                change(i);
-                setQ("");
-              }}
+              key={level}
+              aria-pressed={p.level === i}
+              onClick={() => choose(p.age, i)}
             >
-              {l}
+              <b>L{i + 1}</b>
+              {level}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="toolstrip course-strip">
+        <div aria-live="polite">
+          <h2>
+            {keyword ? "搜索结果" : ageLabel(p.age) + " · " + levels[p.level]}{" "}
+            <small>{list.length} 节课</small>
+          </h2>
+          <p>{keyword ? "搜索范围包括所有年龄和水平" : levelGuides[p.level]}</p>
         </div>
         <SearchBox value={q} set={setQ} placeholder="搜索全部课程或单词" />
       </div>
       <div className="course-grid">
         {list.map((c) => {
-          const idx = courses.indexOf(c),
-            step = p.steps[c.id],
+          const step = p.steps[c.id],
             done = p.completed.includes(c.id);
           return (
             <button
               className={"y-card course c-" + c.level}
               key={c.id}
-              onClick={() => start(c)}
+              onClick={() =>
+                start(
+                  c,
+                  keyword && c.age >= 0
+                    ? c.age
+                    : keyword && !fits(c, p.age, c.level)
+                      ? -1
+                      : p.age,
+                )
+              }
             >
               <div>
                 <span className="course-icon">{c.icon}</span>
-                <span className="tag">第 {idx + 1} 课</span>
+                <span className="tag">
+                  L{c.level + 1} · {c.age < 0 ? "通用" : ages[c.age].name}
+                </span>
               </div>
               <h3>{c.title}</h3>
               <p lang="en">{c.en}</p>
@@ -159,154 +187,9 @@ function Empty({ text, click, label }) {
     </div>
   );
 }
-export function Library({
-  profile: p,
-  words,
-  due,
-  speak,
-  toggleFav,
-  isFav,
-  practice,
-}) {
-  const [tab, select] = useState(0),
-    [query, search] = useState(""),
-    [expanded, expand] = useState(null),
-    [max, setMax] = useState(16);
-  const tabs = ["全部词条", "已收藏", "已学习", "待复习", "错词本"];
-  const learned = (w) => p.learned[wordKey(w)];
-  const filtered = [
-    words,
-    words.filter(isFav),
-    words.filter(learned),
-    due,
-    words.filter((w) => learned(w)?.errors > 0),
-  ];
-  const matches = filtered[tab].filter((w) =>
-    (w.en + w.zh).toLowerCase().includes(query.trim().toLowerCase()),
-  );
-  const empty = [
-    "",
-    "点击爱心，就能把单词收进这里。",
-    "学完一课或一轮练习，单词会出现在这里。",
-    "今天没有到期的词。可以再练一组新词！",
-    "目前还没有错词。",
-  ];
+function Choices({ items, value, select, className = "" }) {
   return (
-    <section className="browse">
-      <div className="page-heading">
-        <div>
-          <h1>我的词库</h1>
-          <p>学过的词会在 1、3、7、14、30 天后安排复习，答错可立即重练。</p>
-        </div>
-        <button
-          className="y-btn"
-          disabled={!matches.length}
-          onClick={() => practice("review", matches)}
-        >
-          <RefreshCw size={20} />
-          练习当前列表
-        </button>
-      </div>
-      <div className="toolstrip">
-        <div className="chips">
-          {tabs.map((l, i) => (
-            <button
-              key={l}
-              aria-pressed={i === tab}
-              onClick={() => {
-                select(i);
-                setMax(16);
-                search("");
-                expand(null);
-              }}
-            >
-              {l} {filtered[i].length}
-            </button>
-          ))}
-        </div>
-        <SearchBox
-          value={query}
-          set={(v) => {
-            search(v);
-            setMax(16);
-          }}
-          placeholder="输入英文或中文"
-        />
-      </div>
-      <div className="word-list">
-        {matches.slice(0, max).map((w) => {
-          const id = wordKey(w),
-            entry = learned(w);
-          return (
-            <div key={id} className="word-item y-card">
-              <div className="word-line">
-                <button
-                  aria-label={"朗读 " + w.en}
-                  className="voice"
-                  onClick={() => speak(w.en)}
-                >
-                  <Volume2 />
-                </button>
-                <button
-                  className="entry"
-                  aria-expanded={expanded === id}
-                  onClick={() => expand(expanded === id ? null : id)}
-                >
-                  <span>
-                    <strong lang="en">{w.en}</strong>
-                    <small>{w.ipa}</small>
-                  </span>
-                  <b>{w.zh}</b>
-                  <small>
-                    {entry
-                      ? entry.due <= dayKey()
-                        ? "待复习"
-                        : "下次 " + entry.due.slice(5)
-                      : ""}
-                  </small>
-                  <ChevronRight size={18} />
-                </button>
-                <Fav {...{ w, isFav, toggleFav }} />
-              </div>
-              {expanded === id && (
-                <div className="word-extra">
-                  <button onClick={() => speak(w.example)} lang="en">
-                    {w.example} <Volume2 size={20} />
-                  </button>
-                  <p>{w.translation}</p>
-                  <button
-                    className="tool"
-                    onClick={() => practice("speak", [w])}
-                  >
-                    跟读这句
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {matches.length > max && (
-        <button className="show-more" onClick={() => setMax(max + 32)}>
-          查看更多
-        </button>
-      )}
-      {!matches.length && (
-        <Empty
-          text={query ? "没有找到匹配的单词。" : empty[tab]}
-          click={() => {
-            search("");
-            select(0);
-          }}
-          label="浏览全部词条"
-        />
-      )}
-    </section>
-  );
-}
-function Choices({ items, value, select }) {
-  return (
-    <div className="chips">
+    <div className={"chips " + className}>
       {items.map(([key, val]) => (
         <button
           key={key}
@@ -322,15 +205,22 @@ function Choices({ items, value, select }) {
 function PathPicker({ index, set }) {
   return (
     <div className="path-picker">
-      {paths.map((option, i) => (
+      {ages.map((option, i) => (
         <button key={i} onClick={() => set(i)} aria-pressed={i === index}>
           <span>{option.face}</span>
           <div>
             <b>{option.name}</b>
-            <small>{option.desc}</small>
+            <small>{option.range}</small>
           </div>
         </button>
       ))}
+      <button
+        className="no-age"
+        aria-pressed={index === -1}
+        onClick={() => set(-1)}
+      >
+        不限年龄
+      </button>
     </div>
   );
 }
@@ -419,17 +309,30 @@ const checkup = [
     ["推迟会议", "立即开会", "主持会议"],
     0,
   ],
+  [
+    "Had we left earlier, we might have caught the bus. 哪项最符合原意？",
+    ["我们还没出发", "我们出发晚了，没赶上车", "我们提早出发，赶上了车"],
+    1,
+  ],
+  [
+    "The proposal has merit, but I’d hesitate to endorse it just yet. 说话人的态度是…",
+    ["全力支持", "毫无可取之处", "肯定优点，但暂时保留意见"],
+    2,
+  ],
 ];
 function LevelTest({ apply }) {
   const [i, next] = useState(0),
     [score, set] = useState(0),
     [choice, pick] = useState(-1);
   if (i === checkup.length) {
-    const recommendation = score < 3 ? 0 : score < 5 ? 1 : score < 7 ? 2 : 3;
+    const recommendation =
+      score < 3 ? 0 : score < 5 ? 1 : score < 7 ? 2 : score < 9 ? 3 : 4;
     return (
       <div className="test-result">
         <Art name="yuzu" />
-        <p>答对 {score} / 8 题</p>
+        <p>
+          答对 {score} / {checkup.length} 题
+        </p>
         <h3>推荐从「{levels[recommendation]}」开始</h3>
         <p>这是选课参考，所有课程随时都能学。</p>
         <button className="y-btn" onClick={() => apply(recommendation)}>
@@ -441,7 +344,9 @@ function LevelTest({ apply }) {
   const [q, choices, ok] = checkup[i];
   return (
     <>
-      <p>选课小测 · 第 {i + 1} / 8 题</p>
+      <p>
+        选课小测 · 第 {i + 1} / {checkup.length} 题
+      </p>
       <h3>{q}</h3>
       <div className="options">
         {choices.map((a, k) => (
@@ -474,7 +379,7 @@ function LevelTest({ apply }) {
             pick(-1);
           }}
         >
-          {i === 7 ? "查看推荐" : "下一题"}
+          {i === checkup.length - 1 ? "查看推荐" : "下一题"}
         </button>
       ) : (
         <button className="show-more" onClick={() => pick(3)}>
@@ -486,6 +391,7 @@ function LevelTest({ apply }) {
 }
 export function Modal({
   modal,
+  page,
   open,
   profile: p,
   people,
@@ -498,7 +404,9 @@ export function Modal({
 }) {
   const ref = useRef(null),
     [name, setName] = useState(modal === "new" ? "" : p.name),
-    [draft, setDraft] = useState({ ...p }),
+    [draft, setDraft] = useState(() =>
+      modal === "new" ? newProfile() : { ...p },
+    ),
     [problem, error] = useState("");
   const close = () => open("");
   useEffect(() => {
@@ -510,16 +418,17 @@ export function Modal({
     setDraft((d) => ({ ...d, ...changes }));
   }
   function pickPath(i) {
-    const x = paths[i];
+    const preset = ages[i] || { goal: 10, speed: 0.85 };
     edit({
+      age: i,
       path: i,
-      level: x.level,
-      goal: x.goal,
-      speed: x.speed,
-      large: !!x.large,
+      ...(modal === "new"
+        ? { goal: preset.goal, speed: preset.speed, large: !!preset.large }
+        : {}),
     });
   }
   const names = {
+    path: "选择年龄和英语水平",
     goal: "每日学习目标",
     settings: "学习设置",
     stats: "成长足迹",
@@ -531,6 +440,11 @@ export function Modal({
   function submit() {
     if (modal === "goal") {
       patch({ goal: draft.goal });
+      close();
+      return;
+    }
+    if (modal === "path") {
+      patch((old) => changeTrack(old, draft.age, draft.level));
       close();
       return;
     }
@@ -549,23 +463,26 @@ export function Modal({
       return;
     }
     if (modal === "new") {
-      activate(newProfile(name.trim(), draft.path), true);
+      activate({ ...draft, name: name.trim() }, true);
       return;
     }
-    const { path, level, goal, large, speed, sfx, autoplay } = draft;
+    const { path, age, level, goal, large, speed, sfx, autoplay } = draft;
+    const changed = level !== p.level || age !== p.age;
     patch({
       name: name.trim(),
       path,
+      age,
       level,
       goal,
       large,
       speed,
       sfx,
       autoplay,
-      ...(level !== p.level ? { current: null } : {}),
+      ...(changed ? { current: null } : {}),
     });
     close();
-    if (level !== p.level) go("home");
+    if (changed && !["home", "courses", "games", "library"].includes(page))
+      go("home");
   }
   return (
     <dialog
@@ -608,7 +525,8 @@ export function Modal({
                   <div>
                     <b>{person.name}</b>
                     <small>
-                      {levels[person.level]} · {person.stars} 颗星星
+                      {ageLabel(person.age)} · {levels[person.level]} ·{" "}
+                      {person.stars} 颗星星
                     </small>
                   </div>
                   {p.id === person.id && <Check color="var(--orange)" />}
@@ -649,17 +567,27 @@ export function Modal({
                 placeholder="输入你的昵称"
               />
             </label>
-            <h3>选择学习模式</h3>
-            <PathPicker index={draft.path} set={pickPath} />
-            {modal === "settings" && (
-              <>
-                <h3>推荐难度</h3>
-                <Choices
-                  items={levels.map((n, i) => [i, n])}
-                  value={draft.level}
-                  select={(level) => edit({ level })}
-                />
-              </>
+          </>
+        )}
+        {["settings", "new", "path"].includes(modal) && (
+          <>
+            <h3>年龄段</h3>
+            <PathPicker index={draft.age} set={pickPath} />
+            <h3>英语水平</h3>
+            <Choices
+              className="test-levels"
+              items={levels.map((n, i) => [i, "L" + (i + 1) + " " + n])}
+              value={draft.level}
+              select={(level) => edit({ level })}
+            />
+            <p>{levelGuides[draft.level]}</p>
+            {modal === "new" && draft.large && (
+              <p>新档案将启用大字和慢速朗读，可在设置中调整。</p>
+            )}
+            {modal === "path" && (
+              <p className="tip">
+                更换分级会调整课程和练习。每个分级的闯关进度单独保存。
+              </p>
             )}
           </>
         )}
@@ -714,11 +642,15 @@ export function Modal({
             </div>
           </>
         )}
-        {["settings", "new", "goal"].includes(modal) && (
+        {["settings", "new", "goal", "path"].includes(modal) && (
           <>
             {problem && <p role="alert">{problem}</p>}
             <button className="y-btn wide" onClick={submit}>
-              {modal === "new" ? "创建并开始学习" : "保存设置"}
+              {modal === "new"
+                ? "创建并开始学习"
+                : modal === "path"
+                  ? "确认分级"
+                  : "保存设置"}
             </button>
           </>
         )}

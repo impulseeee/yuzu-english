@@ -18,7 +18,8 @@ import {
   Headphones,
   RefreshCw,
 } from "lucide-react";
-import { shuffle, unique, wordKey } from "./model";
+import { shuffle } from "./model";
+import { choicesFor, hasExample } from "./gameLogic";
 
 export function Voice({ text, speak, compact = false }) {
   return (
@@ -179,7 +180,7 @@ function Recorder({ notice }) {
       <p className="tip" role="status">
         {error ||
           (audio
-            ? "和原音对比，留意重音和停顿。换句后录音会清除。"
+            ? "和原音对比，留意重音和停顿。进入下一题后录音会清除。"
             : "每次最多 20 秒，仅在本机回放。也可以不录音，直接跟读。")}
       </p>
     </div>
@@ -208,18 +209,13 @@ export default function Practice({
     speaking = kind === "speak",
     cards = !listening && !speaking;
   const [deck] = useState(() => {
-    const list = custom?.length ? custom : shuffle(pool);
-    return list.slice(0, custom?.length ? 10 : speaking ? 3 : 5).map((w) => ({
+    const list = custom?.length
+      ? (kind === "review" ? custom : shuffle(custom)).slice(0, 10)
+      : shuffle(pool).slice(0, speaking ? 3 : 5);
+    const options = listening && custom?.length ? [...list, ...pool] : pool;
+    return list.map((w) => ({
       w,
-      options: shuffle([
-        w,
-        ...unique(
-          shuffle(pool).filter(
-            (v) => v.translation !== w.translation && v.example !== w.example,
-          ),
-          (v) => v.translation,
-        ).slice(0, 2),
-      ]),
+      options: listening ? choicesFor(w, options, 3, hasExample(w)) : [],
     }));
   });
   const [index, setIndex] = useState(0),
@@ -229,7 +225,9 @@ export default function Practice({
     [done, setDone] = useState(false),
     [again, setAgain] = useState(false);
   const w = deck[index].w;
-  const target = cards ? w.en : w.example;
+  const example = hasExample(w);
+  const target = cards || !example ? w.en : w.example;
+  const meaning = (item) => (example ? item.translation : item.zh);
   const end = index === deck.length - 1;
   useEffect(() => {
     if (autoplay && !done) {
@@ -302,7 +300,9 @@ export default function Practice({
           />
           <h2>本轮练习完成！</h2>
           <p>
-            练习了 {deck.length} {cards ? "个词条" : "个句子"}
+            {cards
+              ? "练习了 " + deck.length + " 个词条"
+              : "完成了 " + deck.length + " 道题"}
             {errors.length ? "，" + errors.length + " 个已放入复习列表" : ""}
           </p>
           <span className="reward">
@@ -322,13 +322,21 @@ export default function Practice({
           </div>
         </div>
       ) : (
-        <div className="y-card drill" key={index}>
+        <div
+          className="y-card drill"
+          key={index}
+          style={{ overflowWrap: "anywhere" }}
+        >
           <div className="drill-note">
             {cards
               ? "想一想，这个词是什么意思？"
               : speaking
-                ? "先听一听，再大声读出来"
-                : "听一听，选出句子的意思"}
+                ? example
+                  ? "先听一听，再大声读出来"
+                  : "听发音，跟读这个词"
+                : example
+                  ? "听一听，选出句子的意思"
+                  : "听发音，选出对应的词义"}
             <Fav {...{ w, isFav, toggleFav }} />
           </div>
           {cards && (
@@ -336,20 +344,27 @@ export default function Practice({
               <h2 lang="en" className="target">
                 {w.en}
               </h2>
-              <div className="ipa">{w.ipa}</div>
+              {w.ipa?.trim() && <div className="ipa">{w.ipa}</div>}
               <Voice text={target} speak={speak} />
               {visible ? (
-                <div className="example">
+                <div
+                  className="example"
+                  style={example ? undefined : { minHeight: "auto" }}
+                >
                   <strong>{w.zh}</strong>
-                  <button lang="en" onClick={() => speak(w.example)}>
-                    {w.example} <Volume2 size={19} />
-                  </button>
-                  <p>{w.translation}</p>
+                  {example && (
+                    <>
+                      <button lang="en" onClick={() => speak(w.example)}>
+                        {w.example} <Volume2 size={19} />
+                      </button>
+                      <p>{w.translation}</p>
+                    </>
+                  )}
                 </div>
               ) : (
                 <button className="flip" onClick={() => reveal(true)}>
                   <Eye />
-                  查看释义和例句
+                  {example ? "查看释义和例句" : "查看释义"}
                 </button>
               )}
               <div className="btn-pair">
@@ -379,7 +394,7 @@ export default function Practice({
               <button
                 className="listening"
                 onClick={() => speak(target)}
-                aria-label="重听句子"
+                aria-label={example ? "重听句子" : "重听单词"}
               >
                 <img
                   src={
@@ -398,10 +413,12 @@ export default function Practice({
                   <Turtle />
                   慢速
                 </button>
-                <button className="voice" onClick={() => reveal(!visible)}>
-                  {visible ? <EyeOff /> : <Eye />}
-                  {visible ? "隐藏原文" : "查看原文"}
-                </button>
+                {!choice && (
+                  <button className="voice" onClick={() => reveal(!visible)}>
+                    {visible ? <EyeOff /> : <Eye />}
+                    {visible ? "隐藏原文" : "查看原文"}
+                  </button>
+                )}
               </div>
               {(visible || choice) && (
                 <h3 className="hint-en" lang="en">
@@ -411,7 +428,7 @@ export default function Practice({
               <div className="options">
                 {deck[index].options.map((item, i) => (
                   <button
-                    key={item.translation}
+                    key={meaning(item)}
                     disabled={!!choice}
                     className={
                       choice
@@ -428,7 +445,7 @@ export default function Practice({
                     }}
                   >
                     <b>{"ABC"[i]}</b>
-                    {item.translation}
+                    {meaning(item)}
                     {choice && item === w && <Check />}
                   </button>
                 ))}
@@ -452,7 +469,7 @@ export default function Practice({
               <h2 className="sentence" lang="en">
                 {target}
               </h2>
-              <p>{w.translation}</p>
+              <p>{meaning(w)}</p>
               <Voice text={target} speak={speak} />
               <Recorder notice={notice} />
               <div className="btn-pair">
@@ -460,7 +477,7 @@ export default function Practice({
                   放入复习
                 </button>
                 <button className="y-btn" onClick={() => next()}>
-                  {end ? "完成跟读" : "读完了，下一句"}
+                  {end ? "完成跟读" : "读完了，下一题"}
                 </button>
               </div>
             </>

@@ -1,0 +1,331 @@
+.library {
+  max-width: 1180px;
+  margin: auto;
+}
+.library .page-heading {
+  gap: 12px;
+}
+.lex-nav,
+.lex-pages,
+.lex-summary,
+.lex-head,
+.lex-title,
+.lex-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lex-nav {
+  margin-bottom: 18px;
+  padding: 5px;
+  border-radius: 18px;
+  background: #e2ecfa;
+  gap: 5px;
+}
+.lex-nav button {
+  flex: 1;
+  justify-content: center;
+  min-height: 54px;
+  padding: 8px 4px;
+  color: #3c5579;
+  border-radius: 14px;
+  font-size: 1.07rem;
+  font-weight: 850;
+}
+.lex-nav button[aria-pressed="true"] {
+  background: white;
+  color: #a84206;
+  box-shadow: 0 2px 6px #21427716;
+}
+.lex-nav small {
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: #ffffff91;
+}
+.lex-nav button[aria-pressed="true"] small {
+  background: #fff0df;
+}
+.lex-summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.lex-summary p,
+.lex-note,
+.lex-suggest p,
+.lex-credit {
+  font-size: 0.96rem;
+  color: #53647f;
+  line-height: 1.65;
+}
+.library .toolstrip {
+  margin-bottom: 16px;
+}
+.lex-summary .tool,
+.lex-head .tool {
+  min-height: 42px;
+  border-radius: 13px;
+  font-size: 0.96rem;
+  padding: 9px 13px;
+}
+.library button:disabled {
+  opacity: 0.62;
+}
+.lex-summary .lex-practice,
+.lex-head .tool {
+  background: #ffead5;
+  color: #a54408;
+  border-color: #ffd1a4;
+}
+.lex-head .tool:disabled {
+  background: #e2f8eb;
+  color: #147656;
+  border-color: #c8ecd7;
+  opacity: 1;
+}
+.lex-search,
+.lex-suggest,
+.lex-note {
+  padding: 22px 25px;
+  margin-bottom: 18px;
+}
+.lex-search {
+  background: linear-gradient(105deg, #fff4df, #fff9ee);
+}
+.lex-search .search-box {
+  margin: 16px 0;
+  border: 1px solid #efdac3;
+  padding: 14px 18px;
+}
+.lex-search .search-box input {
+  flex: 1;
+  font-size: 1.12rem;
+}
+.lex-search .search-box:focus-within {
+  outline: 2px solid #ff993d;
+}
+.lex-title {
+  justify-content: space-between;
+  color: #7a3e13;
+  flex-wrap: wrap;
+}
+.lex-title span {
+  font-size: 0.95rem;
+}
+.lex-title h2,
+.lex-suggest h2,
+.lex-empty h2 {
+  font-size: 1.35rem;
+}
+.lex-suggest p,
+.lex-empty h2 {
+  margin-top: 6px;
+}
+.lex-suggest .chips,
+.lex-note .tools,
+.lex-note .y-btn {
+  margin-top: 15px;
+}
+.lex-suggest .chips button {
+  background: #ebf4ff;
+  border: 0;
+  color: #245796;
+}
+.lex-empty > svg {
+  color: #f48a25;
+}
+.lex-item {
+  overflow-wrap: anywhere;
+  padding: 18px 21px;
+}
+.lex-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.lex-head strong {
+  display: block;
+  font-size: 1.28rem;
+}
+.lex-head small {
+  color: #53647f;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.lex-item > p {
+  white-space: pre-line;
+  margin: 12px 0 0;
+  line-height: 1.65;
+}
+.lex-item > small {
+  display: block;
+  margin-top: 9px;
+  color: #6c4ba3;
+}
+.lex-head > button {
+  flex-shrink: 0;
+}
+.lex-pages {
+  margin: 22px 0;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.lex-credit {
+  text-align: center;
+  margin-top: 18px;
+}
+.lex-credit a,
+.lex-jump {
+  color: #235895;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lex-jump {
+  margin-left: 12px;
+  font-weight: 800;
+}
+.library .word-extra {
+  overflow-wrap: anywhere;
+}
+.library .word-extra .tool {
+  flex-shrink: 0;
+}
+.library .word-extra .tools {
+  gap: 6px;
+}
+.library .entry b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.library .entry[aria-expanded="true"] b {
+  -webkit-line-clamp: unset;
+}
+.library .word-source {
+  font-size: 0.86rem;
+}
+@media (max-width: 760px) {
+  .lex-nav button {
+    font-size: 0.92rem;
+    gap: 4px;
+    flex-wrap: wrap;
+    line-height: 1.26;
+  }
+  .lex-nav button small {
+    font-size: 0.81rem;
+    display: block;
+  }
+  .lex-nav button svg {
+    display: none;
+  }
+  .lex-nav {
+    margin-bottom: 13px;
+  }
+  .lex-summary .tool,
+  .lex-head .tool {
+    font-size: 0.91rem;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .lex-search,
+  .lex-suggest,
+  .lex-note,
+  .lex-item {
+    padding: 15px;
+  }
+  .lex-search .search-box {
+    margin: 11px 0;
+    padding: 11px;
+  }
+  .lex-search .search-box input {
+    font-size: 1rem;
+  }
+  .lex-title h2 {
+    font-size: 1.19rem;
+  }
+  .lex-title span,
+  .lex-summary p {
+    font-size: 0.9rem;
+  }
+  .lex-summary {
+    gap: 9px;
+  }
+  .lex-head {
+    gap: 7px;
+  }
+  .lex-head strong {
+    font-size: 1.12rem;
+  }
+  .library .page-heading .y-btn {
+    min-height: 42px;
+    padding: 8px 13px;
+    font-size: 0.94rem;
+  }
+  .lex-item .voice {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 7px;
+  }
+  .lex-pages {
+    font-size: 0.83rem;
+    gap: 5px;
+  }
+  .lex-pages .tool {
+    font-size: 0.85rem;
+    padding: 8px;
+    gap: 2px;
+  }
+  .lex-credit {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 600px) {
+  .lex-nav button {
+    flex-direction: column;
+  }
+  .lex-nav button small {
+    font-size: 0.78rem;
+    padding: 3px 7px;
+  }
+  .lex-nav button small,
+  .lex-nav button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .library .page-heading .tool,
+  .library .page-heading .y-btn {
+    font-size: 0.91rem;
+    padding: 9px;
+    gap: 4px;
+  }
+  .lex-head .tool svg {
+    display: none;
+  }
+  .lex-summary .tool {
+    padding: 8px;
+    font-size: 0.86rem;
+  }
+  .lex-search .exam-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .lex-search .exam-tabs button {
+    padding: 7px 4px;
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 380px) {
+  .large .library .page-heading button svg,
+  .large .lex-summary .tool svg {
+    display: none;
+  }
+  .large .lex-nav button {
+    font-size: 0.84rem;
+  }
+  .lex-item {
+    padding: 11px;
+  }
+}

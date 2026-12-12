@@ -1,0 +1,235 @@
+.modal.word-editor {
+  width: min(95vw, 36rem);
+  background: #fff;
+  overflow-wrap: anywhere;
+  scroll-padding: 5rem 0 6rem;
+}
+.word-editor .modal-content {
+  padding-bottom: 0;
+}
+.word-editor fieldset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: none;
+}
+.word-editor button:not(.icon-y) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  line-height: 1.4;
+  min-height: 2.7rem;
+}
+.word-editor button:not(.icon-y) svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 2.35;
+}
+.word-editor button:disabled {
+  opacity: 0.55;
+}
+.word-editor .we-modes,
+.word-editor .we-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.word-editor .we-modes {
+  padding: 0.25rem;
+  background: #f2f5fa;
+  border-radius: 1rem;
+  gap: 0.2rem;
+}
+.word-editor .we-modes button {
+  border-radius: 0.8rem;
+  color: #53647d;
+}
+.word-editor .we-modes [aria-pressed="true"] {
+  background: white;
+  color: #b14406;
+  box-shadow: 0 2px 5px #274f8020;
+}
+.word-editor label {
+  display: block;
+  margin: 0.85rem 0 0;
+  min-width: 0;
+  font-size: 1rem;
+}
+.word-editor label small {
+  color: #61748d;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+.word-editor input[type="text"],
+.word-editor select,
+.word-editor textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 0.85rem;
+  margin-top: 0.35rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 1rem;
+  display: block;
+  background: #fff;
+  padding: 0.6rem 0.8rem;
+  min-height: 2.9rem;
+  border: 1px solid #ced9e8;
+  line-height: 1.5;
+}
+.word-editor select {
+  padding-right: 0.2rem;
+}
+.word-editor textarea {
+  margin: 0;
+  resize: vertical;
+  min-height: 6.5rem;
+}
+.word-editor input[type="file"] {
+  display: none;
+}
+.word-editor :is(input, textarea, select):focus {
+  outline: none;
+  border-color: #e77015;
+  box-shadow: 0 0 0 3px #ff891121;
+}
+.word-editor :is(input, textarea)::placeholder {
+  color: #7b879b;
+  opacity: 1;
+}
+.word-editor p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #556781;
+}
+.word-editor .we-file {
+  margin-top: 1rem;
+}
+.word-editor .we-file button {
+  width: 100%;
+  border: 1.5px dashed #93b8e7;
+  color: #245596;
+  background: #f3f8ff;
+}
+.word-editor .we-paste,
+.word-editor .we-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.7rem;
+  flex-wrap: wrap;
+}
+.word-editor .we-paste {
+  margin-top: 0.45rem;
+}
+.word-editor .we-paste label {
+  margin: 0;
+}
+.word-editor .we-paste button,
+.word-editor .we-local button {
+  font-size: 0.94rem;
+  color: #225ca2;
+}
+.word-editor .we-preview {
+  margin-top: 0.75rem;
+  border-radius: 0.85rem;
+  background: #f5f8fd;
+  padding: 0.75rem;
+  font-size: 0.94rem;
+}
+.word-editor .we-stats {
+  justify-content: flex-start;
+  color: #53617b;
+}
+.word-editor .we-stats b {
+  color: #12724d;
+}
+.word-editor .we-stats strong {
+  color: #a14214;
+}
+.word-editor .we-preview-rows {
+  margin-top: 0.6rem;
+  background: #fff;
+  padding-inline: 0.7rem;
+  border-radius: 0.68rem;
+}
+.word-editor .we-preview-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.42rem 0;
+}
+.word-editor .we-preview-rows > div + div {
+  border-top: 1px solid var(--line);
+}
+.word-editor .we-preview-rows div span {
+  color: #546782;
+}
+.word-editor .we-preview-rows .we-pager {
+  display: flex;
+  justify-content: center;
+  padding: 0.18rem 0;
+}
+.word-editor .we-pager button {
+  width: 2.7rem;
+  color: #225ca2;
+}
+.word-editor .we-local {
+  margin-top: 0.9rem;
+}
+.word-editor .we-local p[role="status"] {
+  margin: 0;
+  color: #12724d;
+}
+.word-editor .we-actions {
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0 1.1rem;
+  position: sticky;
+  bottom: 0;
+  margin-top: 0.3rem;
+}
+.word-editor .we-actions p {
+  margin: 0 0 0.72rem;
+}
+.word-editor .we-actions .y-btn {
+  width: 100%;
+  min-height: 3rem;
+}
+@media (hover: hover) {
+  .word-editor .we-modes button:enabled:hover {
+    background: #fff;
+  }
+  .word-editor .we-file button:enabled:hover {
+    background: #e4efff;
+  }
+  .word-editor .we-local button:enabled:hover,
+  .word-editor .we-paste button:enabled:hover {
+    text-decoration: underline;
+  }
+}
+@media (max-width: 480px) {
+  .word-editor .we-pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .word-editor .we-modes button {
+    font-size: 0.92rem;
+    gap: 0.26rem;
+  }
+  .word-editor .we-paste button,
+  .word-editor .we-local button {
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 470px) {
+  .word-editor .we-actions,
+  .word-editor .y-heading {
+    position: static;
+  }
+}

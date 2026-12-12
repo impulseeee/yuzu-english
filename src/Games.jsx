@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
+  ChevronDown,
+  Map,
+  Gamepad2,
   Check,
   Delete,
   Lightbulb,
@@ -13,70 +16,43 @@ import {
 } from "lucide-react";
 import "./games.css";
 
-const modes = [
-  {
-    id: "match",
-    title: "单词碰碰乐",
-    goal: "找到意思相同的中英文卡片。",
-    action: "开始配对",
-    size: 5,
-  },
-  {
-    id: "spell",
-    title: "字母拼拼乐",
-    goal: "听一听，把字母拼成单词。",
-    action: "开始拼词",
-    size: 4,
-  },
-  {
-    id: "order",
-    title: "句子小工坊",
-    goal: "按课文顺序，拼出完整的句子。",
-    action: "开始组句",
-    size: 3,
-  },
-];
-
-function shuffle(items) {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function scramble(items) {
-  const result = shuffle(items);
-  if (result.every((x, i) => x === items[i])) result.push(result.shift());
-  return result;
-}
-
-function deck(pool, mode) {
-  const seen = new Set();
-  const candidates = shuffle(pool).filter((w) => {
-    const fields =
-      mode.id === "order" ? [w.example, w.translation] : [w.en, w.zh];
-    if (fields.some((x) => !x?.trim())) return false;
-    if (
-      mode.id === "order" &&
-      !/^[^\s]+(?:\s+[^\s]+){1,11}$/.test(w.example.trim())
-    )
-      return false;
-    if (mode.id === "spell" && !/^[a-z]{2,13}$/i.test(w.en)) return false;
-    const keys = fields.map((x) => x.toLowerCase().replace(/[\s\p{P}]/gu, ""));
-    if (keys.some((k) => seen.has(k))) return false;
-    keys.forEach((k) => seen.add(k));
-    return true;
-  });
-  return candidates.slice(0, mode.size);
-}
+import { ages, levels } from "./model";
+import {
+  gameModes,
+  gameStages,
+  scramble,
+  gameDeck,
+  hasExample,
+  stageResult,
+} from "./gameLogic";
+import { Adventure, Memory, FindWord, Stars } from "./Adventure";
+import { Art } from "./Home";
 
 function Illustration({ kind }) {
   return (
     <div className={"yg-art yg-" + kind} aria-hidden="true">
       <Sparkles className="yg-spark" size={24} />
       <Star className="yg-spark" size={16} fill="currentColor" />
+      {kind === "memory" && (
+        <>
+          <b>?</b>
+          <b>?</b>
+        </>
+      )}
+      {kind === "treasure" && (
+        <>
+          <Art name="listen" />
+          <span>💎</span>
+        </>
+      )}
+      {kind === "cloze" && (
+        <>
+          <b>
+            We <em>___</em>!
+          </b>
+          <span>🔎</span>
+        </>
+      )}
       {kind === "match" && (
         <>
           <b>Hi!</b>
@@ -104,7 +80,7 @@ function Illustration({ kind }) {
   );
 }
 
-function Match({ words, speak, sound, mark, complete }) {
+function Match({ words, speak, sound, mark, complete, canSpeak }) {
   const [translated] = useState(() => scramble(words));
   const [picked, pick] = useState(null);
   const [done, setDone] = useState([]);
@@ -137,7 +113,10 @@ function Match({ words, speak, sound, mark, complete }) {
     <>
       <Progress n={done.length} total={words.length} unit="对" />
       <h2>找出意思相同的卡片</h2>
-      <p>左右各点一张，点英文还能听发音。</p>
+      <p>
+        左右各点一张
+        {canSpeak ? "，点英文还能听发音。" : "，把英文和中文配成对。"}
+      </p>
       <div className="yg-columns">
         {[words, translated].map((list, column) => {
           const side = column ? "zh" : "en";
@@ -197,7 +176,16 @@ function Progress({ n, total, unit }) {
   );
 }
 
-function Assemble({ word, sentence, onNext, speak, mark, sound, last }) {
+function Assemble({
+  word,
+  sentence,
+  onNext,
+  speak,
+  mark,
+  sound,
+  last,
+  canSpeak,
+}) {
   const answer = sentence ? word.example.trim() : word.en;
   const target = answer.split(sentence ? /\s+/ : "");
   const [tray] = useState(() => scramble(target));
@@ -242,15 +230,14 @@ function Assemble({ word, sentence, onNext, speak, mark, sound, last }) {
       sound("wrong");
       setUsed(used.slice(0, wrong));
       setMessage(
-        (wrong ? "前 " + wrong + " 个都对啦，" : "") +
-          "再听一遍，试试别的顺序。",
+        (wrong ? "前 " + wrong + " 个都对啦，" : "") + "试试别的顺序吧。",
       );
       return;
     }
     setCorrect(true);
     sound("correct");
     speak(answer);
-    setMessage(sentence ? "说得通，拼得对！" : "拼对啦！" + word.ipa);
+    setMessage(sentence ? "说得通，拼得对！" : "拼对啦！" + (word.ipa || ""));
   }
   useEffect(() => {
     if (correct || sentence) return;
@@ -283,20 +270,22 @@ function Assemble({ word, sentence, onNext, speak, mark, sound, last }) {
       <h2>{sentence ? word.translation : word.zh}</h2>
       <p>
         {sentence
-          ? "按课文顺序点选单词，组成句子。"
+          ? "按例句顺序点选单词，组成句子。"
           : "点选字母或用键盘拼出单词。"}
         点已选的{unit}可撤回。
       </p>
-      <div className="yg-controls">
-        <button className="yg-secondary" onClick={() => speak(answer)}>
-          <Volume2 size={19} />
-          听发音
-        </button>
-        <button className="yg-secondary" onClick={() => speak(answer, true)}>
-          <Turtle size={20} />
-          慢速
-        </button>
-      </div>
+      {canSpeak && (
+        <div className="yg-controls">
+          <button className="yg-secondary" onClick={() => speak(answer)}>
+            <Volume2 size={19} />
+            听发音
+          </button>
+          <button className="yg-secondary" onClick={() => speak(answer, true)}>
+            <Turtle size={20} />
+            慢速
+          </button>
+        </div>
+      )}
       <div className={sentence ? "yg-phrase" : "yg-letter"}>
         <div className="yg-chips yg-answer" aria-label="我的答案" lang="en">
           {correct ? (
@@ -318,10 +307,12 @@ function Assemble({ word, sentence, onNext, speak, mark, sound, last }) {
           )}
         </div>
         {correct ? (
-          <div className="yg-example">
-            <b lang="en">{sentence ? word.en : word.example}</b>
-            <p>{sentence ? word.zh : word.translation}</p>
-          </div>
+          (sentence || hasExample(word)) && (
+            <div className="yg-example">
+              <b lang="en">{sentence ? word.en : word.example}</b>
+              <p>{sentence ? word.zh : word.translation}</p>
+            </div>
+          )
         ) : (
           <div className="yg-chips yg-tray" lang="en">
             {tray.map((token, i) => (
@@ -372,7 +363,32 @@ function Assemble({ word, sentence, onNext, speak, mark, sound, last }) {
   );
 }
 
-function Round({ mode, words, finish, sound, speak, back, again }) {
+function poolHint(mode, words) {
+  const count = words.filter((w) => w.personal).length;
+  if (count) {
+    const extra = words.length - count;
+    return `我的新词 ${count} 个` + (extra ? ` · 搭配 ${extra} 个分级词` : "");
+  }
+  if (mode.id === "spell") return "拼词需要 2～13 个英文字母，本轮使用分级词。";
+  if (mode.id === "order" || mode.id === "cloze")
+    return "新词暂无适用的双语例句，本轮使用分级词。";
+  return "暂无适合的新词，本轮使用分级词。";
+}
+
+function Round({
+  mode,
+  words,
+  pool,
+  finish,
+  sound,
+  speak,
+  back,
+  again,
+  advance,
+  best,
+  autoplay,
+  personal,
+}) {
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState(null);
   const mistakes = useRef(new Set());
@@ -386,21 +402,30 @@ function Round({ mode, words, finish, sound, speak, back, again }) {
   function complete() {
     if (reported.current) return;
     reported.current = true;
-    const wrong = [...mistakes.current];
-    const right = words.length - wrong.length;
-    const stars = 3 + Math.round((5 * right) / words.length);
-    const summary = { right, total: words.length, wrong, words, stars };
+    const summary = stageResult(mode, words, mistakes.current);
     setResult(summary);
     finish(summary);
     sound("win");
   }
-  const props = { sound, speak, mark: (word) => mistakes.current.add(word) };
+  const canSpeak = Boolean(
+    window.speechSynthesis && window.SpeechSynthesisUtterance,
+  );
+  const props = {
+    sound,
+    canSpeak,
+    speak: canSpeak ? speak : () => {},
+    mark: (word) => mistakes.current.add(word),
+  };
   const last = index === words.length - 1;
+  const sentence = mode.id === "order" || mode.id === "cloze";
+  const stage = mode.stageId;
+  const Item =
+    mode.id === "treasure" || mode.id === "cloze" ? FindWord : Assemble;
   return (
     <div className="yg-session">
       <button className="yg-back" onClick={back}>
         <ChevronLeft />
-        返回乐园
+        {stage ? "返回地图" : "返回乐园"}
       </button>
       <section
         className="yg-panel"
@@ -410,62 +435,93 @@ function Round({ mode, words, finish, sound, speak, back, again }) {
       >
         {result ? (
           <>
-            <div className="yg-trophy" aria-hidden="true">
-              🏆
-            </div>
+            {stage ? (
+              <div className="ya-result">
+                <Stars count={result.stageStars} size={42} />
+                <p>
+                  第 {stage} 关 · 本次 {result.stageStars} 星 · 最高{" "}
+                  {Math.max(best, result.stageStars)} 星
+                </p>
+              </div>
+            ) : (
+              <div className="yg-trophy" aria-hidden="true">
+                🏆
+              </div>
+            )}
             <h1>
-              {result.right === result.total
-                ? "一轮全对，真棒！"
-                : "挑战完成，继续加油！"}
+              {stage === gameStages.length
+                ? "恭喜，全部通关！"
+                : result.right === result.total
+                  ? "一轮全对，真棒！"
+                  : "挑战完成，继续加油！"}
             </h1>
             <div className="yg-summary">
               <span>
-                首次答对 {result.right}/{result.total}
+                {mode.id === "memory" ? "记住搭档" : "首次答对"} {result.right}/
+                {result.total}
               </span>
               <b>
-                <Star size={21} fill="currentColor" />+{result.stars} 颗星
+                <Star size={21} fill="currentColor" />+{result.stars} 颗奖励星
               </b>
             </div>
             <p>
-              {result.wrong.length
-                ? "再听听这些容易混淆的内容吧。"
-                : "点下面的内容，再听一遍吧。"}
+              {result.wrong.length ? "错题回顾" : "本轮回顾"}
+              {canSpeak && " · 点一下再听一遍。"}
             </p>
             <div className="yg-review">
               {(result.wrong.length ? result.wrong : words).map((w) => {
-                const en = mode.id === "order" ? w.example : w.en;
+                const en = sentence ? w.example : w.en;
                 return (
-                  <button key={en} onClick={() => speak(en)}>
+                  <button
+                    key={en}
+                    disabled={!canSpeak}
+                    onClick={() => speak(en)}
+                  >
                     <span>
                       <b lang="en">{en}</b>
-                      <small>
-                        {mode.id === "order" ? w.translation : w.zh}
-                      </small>
+                      <small>{sentence ? w.translation : w.zh}</small>
                     </span>
-                    <Volume2 size={20} />
+                    {canSpeak && <Volume2 size={20} />}
                   </button>
                 );
               })}
             </div>
             <div className="yg-controls">
               <button className="yg-secondary" onClick={back}>
-                换个游戏
+                {stage ? "查看地图" : "换个游戏"}
               </button>
-              <button className="yg-main" onClick={again}>
+              <button
+                className={advance ? "yg-secondary" : "yg-main"}
+                onClick={again}
+              >
                 <RotateCcw size={18} />
-                再玩一轮
+                {stage ? "再玩本关" : "再玩一轮"}
               </button>
+              {advance && (
+                <button className="yg-main" onClick={advance}>
+                  下一关
+                </button>
+              )}
             </div>
           </>
         ) : (
           <>
-            <h1>{mode.title}</h1>
-            {mode.id === "match" ? (
+            <h1>
+              {stage ? "第 " + stage + " 关 · " : ""}
+              {mode.title}
+            </h1>
+            {personal && <p className="yg-pool">{poolHint(mode, words)}</p>}
+            {mode.id === "memory" ? (
+              <Memory {...props} words={words} complete={complete} />
+            ) : mode.id === "match" ? (
               <Match {...props} words={words} complete={complete} />
             ) : (
               <>
                 <Progress n={index + 1} total={words.length} unit="题" />
-                <Assemble
+                <Item
+                  mode={mode}
+                  pool={pool}
+                  autoplay={autoplay}
                   {...props}
                   key={index}
                   sentence={mode.id === "order"}
@@ -482,63 +538,148 @@ function Round({ mode, words, finish, sound, speak, back, again }) {
   );
 }
 
-export default function Games({ pool, speak, finish, onExit, sound }) {
+export default function Games({
+  pool,
+  custom,
+  speak,
+  finish,
+  onExit,
+  sound,
+  profile = {},
+  progress = {},
+  open,
+  autoplay = true,
+}) {
+  const personal = Array.isArray(custom);
   const [game, setGame] = useState(null);
+  const [free, setFree] = useState(personal);
   const [notice, setNotice] = useState("");
   const run = useRef(0);
   function start(mode) {
-    const words = deck(pool, mode);
-    if (words.length < (mode.id === "match" ? 2 : 1)) {
-      setNotice("当前词库的题目还不够，试试别的游戏吧。");
+    const words = gameDeck(pool, mode, custom);
+    if (words.length < (["memory", "match"].includes(mode.id) ? 2 : 1)) {
+      setNotice("这个分级的题目还不够，请切换分级再试。");
       return;
     }
     setNotice("");
-    setGame({ mode, words, id: ++run.current });
+    const usePersonal = personal && !mode.stageId;
+    const choices =
+      usePersonal && words.length >= 3
+        ? words
+        : mode.id === "cloze"
+          ? pool.filter(hasExample)
+          : pool;
+    setGame({
+      mode,
+      words,
+      pool: choices,
+      personal: usePersonal,
+      id: ++run.current,
+    });
+    window.scrollTo(0, 0);
   }
+  function back() {
+    setGame(null);
+    setNotice("");
+    window.scrollTo(0, 0);
+  }
+  const next = game?.mode.stageId && gameStages[game.mode.stageId];
   return (
     <div className="y-games">
       {game ? (
         <Round
           key={game.id}
-          mode={game.mode}
-          words={game.words}
+          {...game}
           speak={speak}
           sound={sound}
           finish={finish}
+          best={progress[game.mode.stageId] || 0}
+          autoplay={autoplay}
           again={() => start(game.mode)}
-          back={() => setGame(null)}
+          back={back}
+          advance={next ? () => start(next) : null}
         />
       ) : (
         <>
-          <button className="yg-back" onClick={onExit}>
-            <ChevronLeft />
-            学习首页
-          </button>
-          <h1>趣味乐园</h1>
-          <p>挑个游戏热热身吧！不计时，答错了可以再试。</p>
-          <div className="yg-games">
-            {modes.map((mode) => (
+          <div className="ya-bar">
+            <button className="yg-back" onClick={onExit}>
+              <ChevronLeft />
+              学习首页
+            </button>
+            <button
+              className="ya-track"
+              onClick={() => open("path")}
+              aria-label="切换年龄和水平"
+            >
+              {ages[profile.age]?.name || "不限年龄"} ·{" "}
+              {levels[profile.level ?? 0]} <ChevronDown size={16} />
+            </button>
+          </div>
+          <div className="ya-switch">
+            <h1>{personal && free ? "我的新词" : "趣味乐园"}</h1>
+            <div role="group" aria-label="游戏模式">
               <button
-                className="yg-card"
-                key={mode.id}
-                onClick={() => start(mode)}
+                aria-pressed={!free}
+                onClick={() => {
+                  setFree(false);
+                  setNotice("");
+                }}
               >
-                <Illustration kind={mode.id} />
-                <div className="yg-info">
-                  <h2>{mode.title}</h2>
-                  <p>{mode.goal}</p>
-                  <span>
-                    <Play size={16} fill="currentColor" />
-                    {mode.action}
-                  </span>
-                </div>
+                <Map size={20} />
+                闯关地图
               </button>
-            ))}
+              <button
+                aria-pressed={free}
+                onClick={() => {
+                  setFree(true);
+                  setNotice("");
+                }}
+              >
+                <Gamepad2 size={20} />
+                自由玩
+              </button>
+            </div>
           </div>
-          <div className="yg-feedback" role="status">
-            {notice}
-          </div>
+          {!free ? (
+            <Adventure progress={progress} start={start} />
+          ) : (
+            <>
+              <p>
+                {personal
+                  ? custom.length
+                    ? "优先练习选中的 " +
+                      custom.length +
+                      " 个新词。组句和填空需要双语例句，题量不足时会搭配分级词。"
+                    : "还没有新词，先用分级词试试吧。"
+                  : "六种玩法随心挑。不计时，答错了可以再试。"}
+              </p>
+              <div className="yg-games">
+                {gameModes.map((mode) => (
+                  <button
+                    className="yg-card"
+                    key={mode.id}
+                    onClick={() => start(mode)}
+                  >
+                    <Illustration kind={mode.id} />
+                    <div className="yg-info">
+                      <h2>{mode.title}</h2>
+                      <p>{mode.goal}</p>
+                      <span>
+                        <Play size={16} fill="currentColor" />
+                        {mode.action}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
+      )}
+      {notice && (
+        <div className="yg-feedback" role="status">
+          {notice}
+        </div>
       )}
     </div>
   );

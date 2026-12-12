@@ -262,6 +262,15 @@
 .y-games .yg-panel h2 {
   font-size: 1.3rem;
 }
+.y-games .yg-pool {
+  display: inline-block;
+  margin-top: 0.6rem;
+  border-radius: 14px;
+  padding: 0.34em 0.8em;
+  color: #4d438c;
+  background: #f2efff;
+  font-size: 0.94rem;
+}
 .y-games .yg-progress {
   display: flex;
   gap: 1rem;
@@ -347,6 +356,7 @@
 }
 .y-games .yg-chips button {
   min-width: 2.6em;
+  max-width: 100%;
   min-height: 2.65em;
   padding: 0.36em 0.65em;
 }
@@ -580,5 +590,56 @@
   .y-games button,
   .y-games .yg-progress > div > div {
     transition: none;
+  }
+}
+.y-games .yg-memory {
+  background: linear-gradient(145deg, #fff1f6, #ffd9df);
+}
+.y-games .yg-memory b {
+  background: linear-gradient(145deg, #ff96a9, #ee6080);
+  color: white;
+  font-size: 1.26em;
+  width: 2.5em;
+  height: 3.1em;
+  transform: rotate(-12deg);
+}
+.y-games .yg-memory b + b {
+  transform: rotate(12deg) translateY(0.2em);
+  background: linear-gradient(145deg, #ffc68a, #ff894d);
+}
+.y-games .yg-treasure {
+  background: linear-gradient(145deg, #d9ebff, #c5e8ff);
+}
+.y-games .yg-treasure img {
+  width: 5.2em;
+  height: 5.2em;
+}
+.y-games .yg-treasure span {
+  font-size: 1.9em;
+  transform: translate(-0.6em, 0.8em);
+  width: 0;
+  filter: drop-shadow(0 4px 6px #37779c36);
+}
+.y-games .yg-cloze {
+  background: linear-gradient(145deg, #fff1bd, #ffedda);
+}
+.y-games .yg-cloze b {
+  display: block;
+  padding: 0.75em 0.62em;
+  color: #994808;
+  transform: rotate(-7deg);
+}
+.y-games .yg-cloze span {
+  font-size: 2.3em;
+  margin-left: -0.68em;
+  transform: translateY(0.5em);
+  filter: drop-shadow(0 4px 6px #77531626);
+}
+@media (min-width: 961px) {
+  .y-games .yg-art {
+    height: 10rem;
+  }
+  .y-games .yg-info {
+    padding: 1.3rem 1.5rem;
   }
 }
